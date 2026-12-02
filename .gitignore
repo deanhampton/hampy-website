@@ -6,3 +6,6 @@ build/
 .env.*
 !.env.example
 *.log
+
+# Full-size originals downloaded from the old site (kept locally, too big for Git)
+source-assets/
