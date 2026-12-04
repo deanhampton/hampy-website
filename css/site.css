@@ -243,7 +243,7 @@ audio { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
 .theme-dark .block:not(.bg-crystal) .wrap > .stack { max-width: 352px; margin: 0 auto; }
 .theme-dark .block:not(.bg-crystal) figure.img img { border-radius: 0; height: 320px; object-fit: cover; box-shadow: none; }
 .theme-dark main > .block:not(.bg-crystal) > .wrap { max-width: 1190px; padding: 0 38px; }
-.theme-dark .block:not(.bg-crystal) h3 { margin: 16px 0 2px; }
+.theme-dark .block:not(.bg-crystal) h3 { margin: 16px 0 2px; letter-spacing: 2px; }
 .theme-dark .block:not(.bg-crystal) h3 + p strong { color: var(--gold); font-size: 15px; }
 .theme-dark .bg-crystal { padding: 56px 0; }
 .theme-dark .bg-crystal a { color: var(--gold); }
@@ -296,6 +296,29 @@ audio { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
   .hero-image { min-height: 614px; }
   .hero-contact { min-height: 500px; }
   .gallery figure.img img, .hero-image ~ .block .gallery figure.img img { height: clamp(150px, calc(150px + (100vw - 768px) * .55), 200px); }
+}
+/* About page on tablets only: the original's spacing here differs from both desktop and phone */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .theme-dark .hero-dark { padding: 130px 0 30px; }
+  .theme-dark .hero-dark figure.img { margin-bottom: 10px; }
+  .theme-dark .hero-dark :is(h1, p) { margin-bottom: 0; }
+  .theme-dark main > .block:not(.bg-crystal) { padding: 25px 0 100px; }
+  .theme-dark main > .block:not(.bg-crystal) > .wrap { padding: 0 2%; }
+  .theme-dark .block:not(.bg-crystal) .row.cols-3 { column-gap: 4%; align-items: stretch; }
+  /* cards in a row share one height, with their content centred */
+  .theme-dark .block:not(.bg-crystal) :is(.row.cols-3 > .stack, .wrap > .stack) {
+    padding: 16px; display: flex; flex-direction: column; justify-content: center;
+  }
+  /* on the original these cards end with an empty line */
+  .theme-dark .block:not(.bg-crystal) .row.cols-3 > .stack.spaced-end { padding-bottom: 48px; }
+  .theme-dark .block:not(.bg-crystal) h3 { margin: 24px 0 0; line-height: normal; }
+  .theme-dark .block:not(.bg-crystal) .stack > p { margin: 0; }
+  .theme-dark .block:not(.bg-crystal) h3 + p strong { font-size: 16px; }
+  /* the lone last card is as wide as one column of the rows above */
+  .theme-dark .block:not(.bg-crystal) .wrap > .stack { max-width: calc(92% / 3); }
+  .theme-dark .bg-crystal { padding: 80px 0; }
+  .theme-dark .bg-crystal p { margin: 0; }
+  .theme-dark .bg-crystal p:first-child { margin-bottom: 32px; }
 }
 @media (max-width: 767px) {
   body { font-size: 14px; line-height: 28px; }
