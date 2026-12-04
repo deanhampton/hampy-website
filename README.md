@@ -40,6 +40,12 @@ Then open http://localhost:8420.
 ## Before going live
 
 - [ ] Choose a host (GitHub Pages, Netlify, Cloudflare Pages or Vercel all work with no build step).
-- [ ] Get control of the `hampytea.com` DNS from Thryv and point it at the new host.
-- [ ] Check the Thryv contract term / cancellation notice.
-- [ ] Write Hampy’s own Terms of Use and Privacy Policy. The old site embedded Thryv’s documents; the new page is a placeholder.
+- [ ] Point the `hampytea.com` domain at the new host.
+- [ ] Publish Hampy’s Terms of Use and Privacy Policy (the page is currently a placeholder).
+
+## Preview
+
+Every push to `main` publishes a preview to GitHub Pages at
+https://deanhampton.github.io/hampy-website/ (see `.github/workflows/preview.yml`).
+The workflow rewrites root links (`/images/…`) to the `/hampy-website/` sub-path and marks
+the preview `noindex`; the files in the repo stay unchanged and ready for hampytea.com.
