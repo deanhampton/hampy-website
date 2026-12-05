@@ -1,4 +1,4 @@
-// Slide-in menu (phones and tablets) and footer year.
+// Slide-in menu (phones and tablets).
 (function () {
   var toggle = document.querySelector('.menu-toggle');
   var nav = document.getElementById('site-nav');
@@ -21,6 +21,4 @@
       if (e.key === 'Escape' && nav.classList.contains('open')) setOpen(false);
     });
   }
-  var y = document.querySelector('[data-year]');
-  if (y) y.textContent = new Date().getFullYear();
 })();
