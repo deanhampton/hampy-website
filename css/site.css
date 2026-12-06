@@ -302,6 +302,37 @@ audio { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
 /* Tablets only: the original's spacing here differs from both desktop and phone */
 @media (min-width: 768px) and (max-width: 1024px) {
   .social-footer { min-height: 38px; }
+  /* Contact page */
+  .hero-contact { align-items: flex-end; padding: 0 0 30px; }
+  .hero-contact figure.img { margin-bottom: 10px; }
+  .hero-contact h1 { margin-bottom: 0; }
+  .hero-contact + .block { padding-top: 40px; }
+  .hero-contact + .block p { text-align: left; }
+  .hero-contact ~ .block :is(.wrap, .stack) > p:not(:last-child) { margin-bottom: 32px; }
+  .hero-contact ~ .block :is(.wrap, .stack) > :last-child { margin-bottom: 0; }
+  .hero-contact ~ .block > .wrap > p ~ p:not(:last-child) { margin-bottom: 0; }
+  .hero-contact ~ .block .stack > p:has(+ .row) { margin-bottom: 24px; }
+  .hero-contact ~ .block .stack > p:has(+ .btn-wrap) { margin-bottom: 0; }
+  .hero-contact + .block .btn-wrap { margin-top: 21px; }
+  .hero-contact + .block .btn { min-width: 0; width: 43%; padding: 9px 12px; }
+  .hero-contact ~ .block .stack > .row, .hero-contact ~ .block .row + p { margin-top: 24px; }
+  .hero-contact ~ .block .stack > .row:first-child { margin-top: 0; }
+  .hero-contact ~ .block .row { row-gap: 24px; }
+  .hero-contact ~ .block hr.divider { margin-bottom: 10px; }
+  .hero-contact ~ .bg-crystal .row.cols-2 > .stack { width: 98%; }
+  .hero-contact ~ .bg-gray h2 { max-width: 82%; }
+  .hero-contact ~ .bg-gray hr.divider { margin-bottom: 2px; }
+  .hero-contact ~ .block .stack > .row.cols-4 { margin-top: 26px; row-gap: 0; }
+  .hero-contact ~ .block .row.cols-4 > .stack { padding-bottom: 12px; }
+  .hero-contact ~ .block .row.cols-4 h3 { line-height: 36px; margin-bottom: 0; }
+  .hero-contact ~ .block .row.cols-4 > .stack > p:not(.btn-wrap) { margin-bottom: 0; }
+  .hero-contact ~ .block .row.cols-4 > .stack > .btn-wrap { padding-top: 20px; }
+  .hero-contact ~ .block .row.cols-4 .btn { min-width: 0; width: 40%; }
+  .hero-contact ~ .block .row.cols-4 > :nth-child(1) > p:not(.btn-wrap) { max-width: 86%; }
+  .hero-contact ~ .block .row.cols-4 > :nth-child(2) > p:not(.btn-wrap) { max-width: 87%; }
+  .hero-contact ~ .block .row.cols-4 > :nth-child(4) > p:not(.btn-wrap) { max-width: 77%; }
+  .hero-contact ~ .block .row.cols-4 > :nth-child(4) > .btn-wrap { padding-top: 16px; }
+  .hero-contact ~ .bg-gray p, .hero-contact ~ .block > .wrap > p { max-width: 99%; }
   /* About page */
   .theme-dark .hero-dark { padding: 130px 0 30px; }
   .theme-dark .hero-dark figure.img { margin-bottom: 10px; }
