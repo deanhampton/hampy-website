@@ -39,7 +39,44 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+
+  // Email alert to the spreadsheet owner (the order is already saved, so a mail problem
+  // never loses an order).
+  try {
+    var names = ['White Diamond', 'Red Ruby', 'Green Emerald', 'Black Onyx'];
+    var lines = names.map(function (n, i) { return qty[i] ? '  ' + n + ': ' + qty[i] + (qty[i] === 1 ? ' case' : ' cases') : ''; })
+      .filter(String).join('\n');
+    var email = String(p.email || '').trim();
+    var message = {
+      to: Session.getEffectiveUser().getEmail(),
+      subject: 'New Hampy order ' + p.ref + ' from ' + String(p.name || '').slice(0, 60) + ' ($' + cases * PRICE + ')',
+      name: 'Hampy website',
+      body: 'A new order came in on the website.\n\n' +
+        'Order: ' + p.ref + '\n' +
+        'Name: ' + String(p.name || '') + '\n' +
+        'Phone: ' + String(p.phone || '') + '\n' +
+        'Email: ' + email + '\n' +
+        'Deliver to: ' + String(p.address || '') + ' ' + p.zip + '\n' +
+        'Delivery days: ' + String(p.day || '') + '\n\n' +
+        lines + '\n' +
+        '  Total: ' + cases + (cases === 1 ? ' case' : ' cases') + ', $' + cases * PRICE + '\n\n' +
+        (p.notes ? 'Notes: ' + String(p.notes) + '\n\n' : '') +
+        'They were offered Venmo (@hampytea) with "Hampy order ' + p.ref + '" in the note.\n\n' +
+        'All orders: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '#gid=' + SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET).getSheetId()
+    };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) message.replyTo = email;
+    MailApp.sendEmail(message);
+  } catch (err) {
+    console.error('Order alert email failed: ' + err);
+  }
   return reply('ok');
+}
+
+// Run this once from the editor (select "authorize", then Run) to give the script
+// permission to send the alert emails. It sends nothing.
+function authorize() {
+  MailApp.getRemainingDailyQuota();
+  Session.getEffectiveUser().getEmail();
 }
 
 // Keep answers short, and stop anything typed from being run as a spreadsheet formula.

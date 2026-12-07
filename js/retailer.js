@@ -13,10 +13,9 @@
       day: '1237790502',
       time: '10885459'
     },
-    // true once the Google Form accepts answers without a Google sign-in
-    // (Settings > Responses > Collect email addresses: "Responder input").
-    // While false, the Google Form opens in a new tab with every answer filled in, ready to submit.
-    ready: false,
+    // The form must not require a Google sign-in: in the form's Settings > Responses,
+    // "Collect email addresses" is "Responder input", and "Allow response editing" and
+    // "Limit to 1 response" are off.
     phone: '425-642-3200'
   };
   // ------------------------------
@@ -95,14 +94,6 @@
     var email = $('#email').value.trim();
     var params = new URLSearchParams();
     Object.keys(CONFIG.entries).forEach(function (k) { params.append('entry.' + CONFIG.entries[k], answers[k]); });
-
-    if (!CONFIG.ready) {
-      // The Google Form still asks for a Google sign-in: open it with the answers filled in.
-      window.open(CONFIG.form + 'viewform?usp=pp_url&' + params.toString(), '_blank', 'noopener');
-      msg.textContent = 'Almost done: our sign-up form has opened in a new tab with your answers filled in. Please press Submit there to finish.';
-      msg.hidden = false;
-      return;
-    }
 
     params.append('emailAddress', email);
     var btn = $('button[type="submit"]', form);
