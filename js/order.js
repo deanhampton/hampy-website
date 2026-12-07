@@ -6,12 +6,13 @@
   var CONFIG = {
     // Only these zip codes can order.
     zips: { '98110': 'Bainbridge Island', '98370': 'Poulsbo' },
-    // What one unit of quantity is, singular and plural.
-    unit: ['can', 'cans'],
+    // What one unit of quantity is, singular and plural, and what is in it.
+    unit: ['case', 'cases'],
+    unitSize: '24 cans',
     // Price per unit in dollars, for example 4.5. Leave null to hide prices and the total.
-    prices: { white: null, ruby: null, emerald: null, onyx: null },
+    prices: { white: 50, ruby: 50, emerald: 50, onyx: 50 },
     // Venmo username (without the @). Leave empty to hide the Venmo button.
-    venmo: '',
+    venmo: 'hampytea',
     // Google Form that receives orders: its formResponse address and the entry number of each question.
     form: {
       action: '',
@@ -32,7 +33,7 @@
   if (!zipForm || !orderForm) return;
 
   var hasPrices = Object.keys(CONFIG.prices).every(function (k) { return typeof CONFIG.prices[k] === 'number'; });
-  var money = function (n) { return '$' + n.toFixed(2); };
+  var money = function (n) { return '$' + (n % 1 ? n.toFixed(2) : String(n)); };
   var unitWord = function (n) { return n === 1 ? CONFIG.unit[0] : CONFIG.unit[1]; };
   var currentZip = '';
 
@@ -40,7 +41,7 @@
   $$('.product', orderForm).forEach(function (row) {
     var price = CONFIG.prices[row.getAttribute('data-sku')];
     var el = $('[data-price]', row);
-    if (el) el.textContent = hasPrices ? money(price) + ' per ' + CONFIG.unit[0] : '';
+    if (el) el.textContent = hasPrices ? money(price) + ' per ' + CONFIG.unit[0] + (CONFIG.unitSize ? ' of ' + CONFIG.unitSize : '') : '';
   });
   if (!hasPrices) $$('[data-total-row]').forEach(function (el) { el.hidden = true; });
   $$('[data-pay-note]').forEach(function (el) {
@@ -177,7 +178,7 @@
       if (!q) return;
       var name = row.getAttribute('data-name');
       if (hasPrices) total += q * CONFIG.prices[row.getAttribute('data-sku')];
-      lines.push(q + ' × ' + name);
+      lines.push(name + ': ' + q + ' ' + unitWord(q));
     });
     var days = $$('input[name="day"]:checked', orderForm).map(function (c) { return c.value; }).join(', ');
     var d = new Date();
