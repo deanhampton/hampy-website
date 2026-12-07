@@ -102,6 +102,7 @@
     fetch(CONFIG.form + 'formResponse', { method: 'POST', mode: 'no-cors', body: params })
       .then(function () {
         $$('[data-company]', done).forEach(function (el) { el.textContent = answers.company; });
+        $$('[data-email]', done).forEach(function (el) { el.textContent = email; });
         form.hidden = true;
         done.hidden = false;
         done.focus({ preventScroll: true });
