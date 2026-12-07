@@ -13,11 +13,9 @@
     prices: { white: 50, ruby: 50, emerald: 50, onyx: 50 },
     // Venmo username (without the @). Leave empty to hide the Venmo button.
     venmo: 'hampytea',
-    // Google Form that receives orders: its formResponse address and the entry number of each question.
-    form: {
-      action: '',
-      entries: { ref: '', name: '', email: '', phone: '', address: '', zip: '', order: '', total: '', day: '', notes: '' }
-    },
+    // Web app address of the Google Apps Script that adds orders to the "Website Orders" tab
+    // (see google-apps-script/website-orders.gs). Leave empty to ask people to call or text instead.
+    sheet: '',
     phone: '425-642-3200'
   };
   // ------------------------------------------
@@ -172,13 +170,14 @@
     message('');
     if (!validate()) return;
 
-    var lines = [], total = 0;
+    var lines = [], total = 0, qty = {};
     $$('.product', orderForm).forEach(function (row) {
       var q = qtyOf(row);
       if (!q) return;
       var name = row.getAttribute('data-name');
       if (hasPrices) total += q * CONFIG.prices[row.getAttribute('data-sku')];
       lines.push(name + ': ' + q + ' ' + unitWord(q));
+      qty[row.getAttribute('data-sku')] = q;
     });
     var days = $$('input[name="day"]:checked', orderForm).map(function (c) { return c.value; }).join(', ');
     var d = new Date();
@@ -196,18 +195,18 @@
       notes: $('#notes').value.trim()
     };
 
-    if (!CONFIG.form.action) {
+    if (!CONFIG.sheet) {
       message('Online ordering opens soon. Until then, please call or text ' + CONFIG.phone + ' to place your order.');
       return;
     }
     var body = new URLSearchParams();
-    Object.keys(CONFIG.form.entries).forEach(function (k) {
-      if (CONFIG.form.entries[k]) body.append('entry.' + CONFIG.form.entries[k], data[k]);
-    });
+    ['ref', 'name', 'email', 'phone', 'address', 'zip', 'day', 'notes'].forEach(function (k) { body.append(k, data[k]); });
+    Object.keys(CONFIG.prices).forEach(function (k) { body.append(k, qty[k] || 0); });
+    body.append('website', $('#website').value);
     var btn = $('button[type="submit"]', orderForm);
     btn.disabled = true;
     btn.textContent = 'Sending your order…';
-    fetch(CONFIG.form.action, { method: 'POST', mode: 'no-cors', body: body })
+    fetch(CONFIG.sheet, { method: 'POST', mode: 'no-cors', body: body })
       .then(function () { finish(data, lines, total); })
       .catch(function () {
         message('We couldn’t send your order. Please check your connection and try again, or call or text ' + CONFIG.phone + '.');
