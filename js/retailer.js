@@ -7,6 +7,7 @@
     form: 'https://docs.google.com/forms/d/e/1FAIpQLSdqw_VVOyK70AxcNrcnPpAnxkAQ66j4PoSgD00vbrAjtQr9JA/',
     entries: {
       company: '2005620554',
+      permit: '2138985446',
       location: '363578961',
       contact: '1818039944',
       phone: '770176926',
@@ -54,6 +55,9 @@
     f.addEventListener('change', function () { var g = f.closest('[role="group"]'); if (g) clearError(g); });
   });
 
+  // Washington reseller permit: letters/digits, and the last two digits are the year it expires.
+  function permitNumber() { return $('#permit').value.toUpperCase().replace(/[\s.]/g, ''); }
+
   function checked(name) { return $$('input[name="' + name + '"]:checked', form).map(function (c) { return c.value; }); }
 
   function validate() {
@@ -64,6 +68,11 @@
       var f = $('#' + p[0]);
       if (!f.value.trim()) fail(f, p[1]);
     });
+    var permit = $('#permit');
+    var pn = permitNumber();
+    if (!pn) fail(permit, 'Please enter your Washington reseller permit number.');
+    else if (!/^[A-Z0-9-]{6,24}$/.test(pn) || !/\d\d$/.test(pn)) fail(permit, 'That doesn’t look like a reseller permit number. Please copy it exactly as it appears on your permit.');
+    else if (2000 + parseInt(pn.slice(-2), 10) < new Date().getFullYear()) fail(permit, 'That permit expired in 20' + pn.slice(-2) + '. Please enter the number from your current permit.');
     var email = $('#email');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, 'Please enter a valid email address.');
     var phone = $('#phone');
@@ -85,6 +94,7 @@
 
     var answers = {
       company: $('#company').value.trim(),
+      permit: permitNumber(),
       location: $('#location').value.trim(),
       contact: $('#contact').value.trim(),
       phone: $('#phone').value.trim(),
