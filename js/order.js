@@ -15,7 +15,7 @@
     venmo: 'hampytea',
     // Web app address of the Google Apps Script that adds orders to the "Website Orders" tab
     // (see google-apps-script/website-orders.gs). Leave empty to ask people to call or text instead.
-    sheet: '',
+    sheet: 'https://script.google.com/macros/s/AKfycbznHTJslw7r6TX8DKj6zCb--WD5AvMDJ2n9l38W98ZS3mCEzaG9c6IJZXwkb7J7kgtV/exec',
     phone: '425-642-3200'
   };
   // ------------------------------------------

@@ -30,7 +30,12 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET).appendRow(row);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+    // First row with an empty Timestamp (the Paid/Delivered checkboxes fill every row,
+    // so appendRow would add the order at the very bottom).
+    var next = sheet.getRange('A:A').getValues().filter(function (r) { return r[0] !== ''; }).length + 1;
+    if (next > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 100);
+    sheet.getRange(next, 1, 1, row.length).setValues([row]);
   } finally {
     lock.releaseLock();
   }
