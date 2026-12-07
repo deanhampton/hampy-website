@@ -657,6 +657,15 @@ textarea.input { resize: vertical; }
 .pitch-list strong { display: block; font-size: 16px; }
 .retail-pitch figure.img img { aspect-ratio: 3 / 2; }
 
+/* retail ordering page */
+.fine-left, .block .form-card .fine-left { margin: 8px 0 0; text-align: left; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; color: #555; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--green); }
+.product.is-soon { border-style: dashed; background: #faf8f3; }
+.product.is-soon img { opacity: .45; filter: grayscale(.6); }
+.product.is-soon .product-name { color: #8a8a8a; }
+.soon-tag { padding: 6px 12px; border-radius: 50px; background: #eee8da; color: #6b6253; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
 @media (max-width: 1024px) {
   .form-hero { padding: 64px 0 100px; }
   .form-hero h1 { font-size: 46px; }
@@ -674,6 +683,8 @@ textarea.input { resize: vertical; }
   .form-card legend { font-size: 20px; }
   .form-card p, .block .form-card p, .block .retail-pitch li { text-align: left; }
   .block .form-card .fine, .block .form-card .done p, .block .form-card .done h2 { text-align: center; }
+  .block .form-card .fine-left { text-align: left; }
+  .soon-tag { padding: 5px 9px; font-size: 10px; }
   .block .order-summary p { text-align: left; }
   .grid-2 { grid-template-columns: 1fr; }
   .zip-row { flex-direction: column; }
