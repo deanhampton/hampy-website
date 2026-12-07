@@ -88,3 +88,37 @@ function clean(v) {
 function reply(text) {
   return ContentService.createTextOutput(text);
 }
+
+// ---------- Retail ordering: may this account number order? ----------
+// The retail order page (/retail-order) calls
+//   GET <web app URL>?check=account&account=1234
+// and gets back {"status": "ok" | "pending" | "unknown"}:
+//   ok      - the account exists and its Washington reseller permit is verified
+//             ("Permit Verified" ticked on the Retailer Signup tab),
+//   pending - the account exists but the permit hasn't been verified yet,
+//   unknown - no such account number.
+var SIGNUP_SHEET = 'Retailer Signup';
+var INTERNAL_ACCOUNTS = { '2255': true }; // Hampy's own account, for test orders
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var status = 'unknown';
+  if (p.check === 'account' && /^\d{4}$/.test(p.account || '')) status = accountStatus(p.account);
+  return ContentService.createTextOutput(JSON.stringify({ status: status }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function accountStatus(account) {
+  if (INTERNAL_ACCOUNTS[account]) return 'ok';
+  var values = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SIGNUP_SHEET).getDataRange().getDisplayValues();
+  var h = values[0].map(function (x) { return String(x).trim(); });
+  var code = h.indexOf('Retailer Code');
+  var verified = h.indexOf('Permit Verified');
+  if (code < 0 || verified < 0) return 'unknown';
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][code]).trim() === account) {
+      return String(values[i][verified]).toUpperCase() === 'TRUE' ? 'ok' : 'pending';
+    }
+  }
+  return 'unknown';
+}

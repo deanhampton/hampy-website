@@ -22,6 +22,9 @@
     price: 50,      // dollars per case of 24 cans
     maxCases: 10,   // per flavor, same limit as the form
     phone: '425-642-3200',
+    // Website Orders web app: says whether an account number may order (its reseller permit
+    // must be verified first). See google-apps-script/website-orders.gs, doGet.
+    accountCheck: 'https://script.google.com/macros/s/AKfycbznHTJslw7r6TX8DKj6zCb--WD5AvMDJ2n9l38W98ZS3mCEzaG9c6IJZXwkb7J7kgtV/exec',
     storageKey: 'hampy-retail-details'
   };
   // ------------------------------
@@ -106,6 +109,43 @@
   $$('input, textarea', form).forEach(function (f) { f.addEventListener('input', function () { if (f.id) clearError(f); }); });
   $('#account').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); });
 
+  // ---------- Account check: only approved accounts (verified reseller permit) can order ----------
+  var accountStatus = {}; // account number -> 'ok' | 'pending' | 'unknown'
+  var ACCOUNT_MSG = {
+    pending: 'We’re still confirming your Washington reseller permit. We’ll email you as soon as you can order, usually within one business day.',
+    unknown: 'We can’t find that account number. Please check your welcome email, or sign up as a retailer first.',
+    error: 'We couldn’t check your account number just now. Please try again, or call or text ' + CONFIG.phone + '.'
+  };
+  function checkAccount(account) {
+    if (accountStatus[account]) return Promise.resolve(accountStatus[account]);
+    return fetch(CONFIG.accountCheck + '?check=account&account=' + encodeURIComponent(account))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var st = d && /^(ok|pending|unknown)$/.test(d.status) ? d.status : 'error';
+        if (st !== 'error') accountStatus[account] = st;
+        return st;
+      })
+      .catch(function () { return 'error'; });
+  }
+  var okNote = document.createElement('p');
+  okNote.className = 'field-ok';
+  okNote.hidden = true;
+  okNote.textContent = 'Account approved for ordering.';
+  $('#account').closest('.field').appendChild(okNote);
+  function showAccount(account) {
+    var field = $('#account');
+    okNote.hidden = true;
+    if (!/^\d{4}$/.test(account)) return Promise.resolve('unknown');
+    return checkAccount(account).then(function (st) {
+      if (field.value !== account) return st; // they kept typing
+      if (st === 'ok') { clearError(field); okNote.hidden = false; }
+      else setError(field, ACCOUNT_MSG[st]);
+      return st;
+    });
+  }
+  $('#account').addEventListener('input', function () { if (this.value.length === 4) showAccount(this.value); else okNote.hidden = true; });
+  if (/^\d{4}$/.test($('#account').value)) showAccount($('#account').value);
+
   function validate() {
     var first = null;
     var fail = function (field, msg) { setError(field, msg); first = first || field; };
@@ -137,7 +177,22 @@
     e.preventDefault();
     msg.hidden = true;
     if (!validate()) return;
+    var btn = $('button[type="submit"]', form);
+    btn.disabled = true;
+    btn.textContent = 'Checking your account…';
+    showAccount($('#account').value).then(function (st) {
+      btn.disabled = false;
+      btn.textContent = 'Place Order';
+      if (st === 'ok') send();
+      else {
+        var account = $('#account');
+        account.scrollIntoView({ block: 'center' });
+        account.focus({ preventScroll: true });
+      }
+    });
+  });
 
+  function send() {
     var data = {};
     ['account', 'business', 'name', 'phone', 'email', 'address', 'notes'].forEach(function (k) { data[k] = $('#' + k).value.trim(); });
     var qty = {}, lines = [], count = 0;
@@ -175,7 +230,7 @@
         msg.hidden = false;
       })
       .then(function () { btn.disabled = false; btn.textContent = 'Place Order'; });
-  });
+  }
 
   function finish(data, lines, count) {
     setText('[data-name]', data.name.split(' ')[0], done);
