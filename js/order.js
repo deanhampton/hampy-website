@@ -1,0 +1,240 @@
+// Order Now page: zip code check, order form, and payment with Venmo.
+(function () {
+  'use strict';
+
+  // ---------- Settings: edit these ----------
+  var CONFIG = {
+    // Only these zip codes can order.
+    zips: { '98110': 'Bainbridge Island', '98370': 'Poulsbo' },
+    // What one unit of quantity is, singular and plural.
+    unit: ['can', 'cans'],
+    // Price per unit in dollars, for example 4.5. Leave null to hide prices and the total.
+    prices: { white: null, ruby: null, emerald: null, onyx: null },
+    // Venmo username (without the @). Leave empty to hide the Venmo button.
+    venmo: '',
+    // Google Form that receives orders: its formResponse address and the entry number of each question.
+    form: {
+      action: '',
+      entries: { ref: '', name: '', email: '', phone: '', address: '', zip: '', order: '', total: '', day: '', notes: '' }
+    },
+    phone: '425-642-3200'
+  };
+  // ------------------------------------------
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var zipForm = $('#zip-step');
+  var zipInput = $('#zip');
+  var zipNo = $('#zip-no');
+  var orderForm = $('#order-form');
+  var done = $('#order-done');
+  if (!zipForm || !orderForm) return;
+
+  var hasPrices = Object.keys(CONFIG.prices).every(function (k) { return typeof CONFIG.prices[k] === 'number'; });
+  var money = function (n) { return '$' + n.toFixed(2); };
+  var unitWord = function (n) { return n === 1 ? CONFIG.unit[0] : CONFIG.unit[1]; };
+  var currentZip = '';
+
+  // Prices next to each flavor.
+  $$('.product', orderForm).forEach(function (row) {
+    var price = CONFIG.prices[row.getAttribute('data-sku')];
+    var el = $('[data-price]', row);
+    if (el) el.textContent = hasPrices ? money(price) + ' per ' + CONFIG.unit[0] : '';
+  });
+  if (!hasPrices) $$('[data-total-row]').forEach(function (el) { el.hidden = true; });
+  $$('[data-pay-note]').forEach(function (el) {
+    el.textContent = CONFIG.venmo
+      ? 'You’ll pay with Venmo on the next step. We’ll be in touch to arrange delivery.'
+      : 'We’ll be in touch to confirm your order and arrange payment and delivery.';
+  });
+
+  function show(el) {
+    [zipForm, zipNo, orderForm, done].forEach(function (x) { x.hidden = x !== el; });
+    el.focus({ preventScroll: true });
+    var top = el.closest('.form-card').getBoundingClientRect().top + window.scrollY - 100;
+    if (window.scrollY > top) window.scrollTo({ top: top });
+  }
+  function setText(sel, text, root) { $$(sel, root).forEach(function (el) { el.textContent = text; }); }
+
+  // ---------- Step 1: zip code ----------
+  zipInput.addEventListener('input', function () {
+    zipInput.value = zipInput.value.replace(/\D/g, '').slice(0, 5);
+    clearError(zipInput);
+  });
+  zipForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var zip = zipInput.value.replace(/\D/g, '');
+    if (zip.length !== 5) return setError(zipInput, 'Please enter your 5-digit zip code.');
+    currentZip = zip;
+    setText('[data-zip]', zip);
+    if (CONFIG.zips[zip]) {
+      setText('[data-town]', CONFIG.zips[zip]);
+      $('#town').value = CONFIG.zips[zip];
+      $('#delivery-zip').value = zip;
+      show(orderForm);
+    } else {
+      show(zipNo);
+    }
+  });
+  $$('[data-reset]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      zipInput.value = '';
+      show(zipForm);
+      zipInput.focus();
+    });
+  });
+
+  // ---------- Step 2: quantities ----------
+  function qtyOf(row) { return parseInt($('input', row).value, 10) || 0; }
+  function update() {
+    var count = 0, total = 0;
+    $$('.product', orderForm).forEach(function (row) {
+      var q = qtyOf(row);
+      row.classList.toggle('has-qty', q > 0);
+      count += q;
+      if (hasPrices) total += q * CONFIG.prices[row.getAttribute('data-sku')];
+    });
+    setText('[data-count]', count ? count + ' ' + unitWord(count) : 'Nothing yet', orderForm);
+    if (hasPrices) setText('[data-total]', money(total), orderForm);
+    if (count) clearError($('.product-list'));
+  }
+  $$('.product', orderForm).forEach(function (row) {
+    var input = $('input', row);
+    $$('button', row).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var q = qtyOf(row) + (b.hasAttribute('data-plus') ? 1 : -1);
+        input.value = Math.max(0, Math.min(99, q));
+        update();
+      });
+    });
+    input.addEventListener('input', function () {
+      input.value = input.value.replace(/\D/g, '').slice(0, 2);
+      update();
+    });
+    input.addEventListener('blur', function () { if (input.value === '') input.value = 0; });
+  });
+  update();
+
+  // ---------- Errors ----------
+  function errorEl(field) {
+    var id = (field.id || 'products') + '-error';
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'field-error';
+      el.id = id;
+      (field.closest('.field') || field.parentNode).appendChild(el);
+    }
+    return el;
+  }
+  function setError(field, msg) {
+    var el = errorEl(field);
+    el.textContent = msg;
+    el.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', el.id);
+    return false;
+  }
+  function clearError(field) {
+    var el = document.getElementById((field.id || 'products') + '-error');
+    if (el) el.hidden = true;
+    field.removeAttribute('aria-invalid');
+  }
+  $$('input, textarea', orderForm).forEach(function (f) { f.addEventListener('input', function () { clearError(f); }); });
+
+  function validate() {
+    var first = null;
+    var fail = function (field, msg) { setError(field, msg); first = first || field; };
+    var count = $$('.product', orderForm).reduce(function (n, row) { return n + qtyOf(row); }, 0);
+    if (!count) fail($('.product-list'), 'Choose at least one Sparkle Tea.');
+    var name = $('#name'), email = $('#email'), phone = $('#phone'), address = $('#address');
+    if (!name.value.trim()) fail(name, 'Please enter your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, 'Please enter a valid email address.');
+    if (phone.value.replace(/\D/g, '').length < 10) fail(phone, 'Please enter a phone number we can reach you on.');
+    if (!address.value.trim()) fail(address, 'Please enter your street address.');
+    if (!CONFIG.zips[currentZip]) fail(zipInput, 'Please check your zip code.');
+    if (first) {
+      var target = first.matches('input, textarea') ? first : ($('[data-plus]', first) || $('input', first));
+      first.scrollIntoView({ block: 'center' });
+      if (target) target.focus({ preventScroll: true });
+    }
+    return !first;
+  }
+
+  // ---------- Step 2: send ----------
+  var formMsg = $('#order-error');
+  function message(text) { formMsg.textContent = text; formMsg.hidden = !text; }
+
+  orderForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    message('');
+    if (!validate()) return;
+
+    var lines = [], total = 0;
+    $$('.product', orderForm).forEach(function (row) {
+      var q = qtyOf(row);
+      if (!q) return;
+      var name = row.getAttribute('data-name');
+      if (hasPrices) total += q * CONFIG.prices[row.getAttribute('data-sku')];
+      lines.push(q + ' × ' + name);
+    });
+    var days = $$('input[name="day"]:checked', orderForm).map(function (c) { return c.value; }).join(', ');
+    var d = new Date();
+    var ref = 'H' + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
+    var data = {
+      ref: ref,
+      name: $('#name').value.trim(),
+      email: $('#email').value.trim(),
+      phone: $('#phone').value.trim(),
+      address: $('#address').value.trim() + ', ' + $('#town').value,
+      zip: currentZip,
+      order: lines.join('\n'),
+      total: hasPrices ? money(total) : '',
+      day: days || 'Any day',
+      notes: $('#notes').value.trim()
+    };
+
+    if (!CONFIG.form.action) {
+      message('Online ordering opens soon. Until then, please call or text ' + CONFIG.phone + ' to place your order.');
+      return;
+    }
+    var body = new URLSearchParams();
+    Object.keys(CONFIG.form.entries).forEach(function (k) {
+      if (CONFIG.form.entries[k]) body.append('entry.' + CONFIG.form.entries[k], data[k]);
+    });
+    var btn = $('button[type="submit"]', orderForm);
+    btn.disabled = true;
+    btn.textContent = 'Sending your order…';
+    fetch(CONFIG.form.action, { method: 'POST', mode: 'no-cors', body: body })
+      .then(function () { finish(data, lines, total); })
+      .catch(function () {
+        message('We couldn’t send your order. Please check your connection and try again, or call or text ' + CONFIG.phone + '.');
+      })
+      .then(function () { btn.disabled = false; btn.textContent = 'Place Order'; });
+  });
+
+  // ---------- Step 3: thank you and Venmo ----------
+  function finish(data, lines, total) {
+    setText('[data-name]', data.name.split(' ')[0], done);
+    setText('[data-ref]', data.ref, done);
+    var list = $('[data-lines]', done);
+    list.innerHTML = '';
+    lines.forEach(function (l) { var li = document.createElement('li'); li.textContent = l; list.appendChild(li); });
+    if (hasPrices) setText('[data-total]', money(total), done);
+    var venmo = $('[data-venmo]', done);
+    if (CONFIG.venmo) {
+      var url = 'https://venmo.com/' + encodeURIComponent(CONFIG.venmo) + '?txn=pay' +
+        (hasPrices ? '&amount=' + total.toFixed(2) : '') +
+        '&note=' + encodeURIComponent('Hampy order ' + data.ref);
+      venmo.href = url;
+      venmo.textContent = hasPrices ? 'Pay ' + money(total) + ' with Venmo' : 'Pay with Venmo';
+      venmo.hidden = false;
+      setText('[data-done-note]', 'Venmo opens with your order number in the note. We’ll text or email you to arrange delivery.', done);
+    } else {
+      venmo.hidden = true;
+      setText('[data-done-note]', 'We’ll text or email you to confirm your order and arrange payment and delivery.', done);
+    }
+    show(done);
+  }
+})();
