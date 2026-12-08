@@ -13,9 +13,12 @@
   // ---------- Settings ----------
   // GoatCounter site code: 'hampy' for hampy.goatcounter.com. Leave empty to turn counting off.
   var CODE = 'hampytea';
+  // Count only on the real site, so visits to the test copies (GitHub preview, the
+  // workers.dev address, this Mac) stay out of the numbers.
+  var HOSTS = ['www.hampytea.com', 'hampytea.com'];
   // ------------------------------
 
-  if (!CODE || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  if (!CODE || HOSTS.indexOf(location.hostname) === -1) return;
 
   // The same page counts as one path everywhere: no trailing slash, and without the
   // /hampy-website prefix of the GitHub preview address.
