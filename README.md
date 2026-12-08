@@ -61,35 +61,6 @@ Settings → Domains & Routes, add `www.hampytea.com` and `hampytea.com` as cust
 Cloudflare replaces the old Thryv records and sets up the certificates. Then send
 `hampytea.com` to `www` with a redirect rule.
 
-## Preview locally
-
-```bash
-python3 -m http.server 8420
-```
-
-Then open http://localhost:8420.
-
-## Before going live
-
-- [x] Choose a host: Cloudflare (see Hosting below).
-- [ ] Add `www.hampytea.com` and `hampytea.com` as custom domains of the `hampy` application (Hosting, "Launch").
-- [ ] Publish Hampy’s Terms of Use and Privacy Policy (the page is currently a placeholder). Name GoatCounter in it.
-- [ ] Switch the links in the Apps Script emails from the GitHub preview to www.hampytea.com.
-
-## Hosting
-
-The site is hosted free on **Cloudflare Pages**, connected to this GitHub repository: every push
-to `main` publishes it. Pages settings: production branch `main`, framework preset None,
-build command `bash scripts/build-site.sh`, build output directory `_site`.
-
-- `scripts/build-site.sh` copies the public files into `_site/` (not the Apps Script, tooling or notes).
-- `_headers` sets the response headers Pages sends.
-- `404.html` is the not-found page; Pages uses it on its own.
-
-**Launch.** hampytea.com's DNS is already on Cloudflare. In the Pages project, under Custom
-domains, add `www.hampytea.com` and `hampytea.com`; Cloudflare replaces the old Thryv records
-and sets up the certificates. Then send `hampytea.com` to `www` with a redirect rule.
-
 ## Preview
 
 Every push to `main` publishes a preview to GitHub Pages at
