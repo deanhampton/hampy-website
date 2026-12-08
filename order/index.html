@@ -42,24 +42,8 @@
 </div></section>
 <section class="block form-page"><div class="wrap">
   <div class="form-card">
-    <form id="zip-step" class="zip-step" tabindex="-1" novalidate>
-      <h2>Where should we deliver?</h2>
-      <p class="hint">We deliver on Bainbridge Island and in Poulsbo. Enter your zip code to start your order.</p>
-      <div class="zip-row field">
-        <label class="sr-only" for="zip">Zip code</label>
-        <input id="zip" class="input" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" required>
-        <button class="btn btn-gold" type="submit">Start My Order</button>
-      </div>
-    </form>
-
-    <div id="zip-no" class="zip-no" tabindex="-1" hidden>
-      <h2>We’re not delivering to <span data-zip></span> yet</h2>
-      <p class="hint">Right now Hampy delivers only on Bainbridge Island (98110) and in Poulsbo (98370). Subscribe and we’ll let you know as soon as we reach your area.</p>
-      <p class="btn-row"><a class="btn btn-navy" href="/subscribe">Subscribe</a> <button class="btn btn-ghost" type="button" data-reset>Try another zip code</button></p>
-    </div>
-
-    <form id="order-form" class="order-form" tabindex="-1" hidden novalidate>
-      <p class="zip-ok"><span aria-hidden="true">✓</span> We deliver to <strong data-town></strong> (<span data-zip></span>). <button class="link-btn" type="button" data-reset>Change</button></p>
+<form id="order-form" class="order-form" tabindex="-1" novalidate>
+      <p class="zip-ok">We deliver on Bainbridge Island and in Poulsbo.</p>
 
       <fieldset>
         <legend>Choose your Sparkle Teas</legend>
@@ -69,20 +53,20 @@
           <div><p class="product-name">White Diamond</p><p class="product-meta">Celebrate<span data-price></span></p></div>
           <div class="stepper"><button type="button" data-minus aria-label="One fewer White Diamond">−</button><input type="text" inputmode="numeric" value="0" aria-label="White Diamond quantity"><button type="button" data-plus aria-label="One more White Diamond">+</button></div>
         </div>
-        <div class="product can-ruby" data-sku="ruby" data-name="Red Ruby">
+        <div class="product can-ruby is-soon" aria-disabled="true">
           <img src="/images/red-ruby-can-sm.png" alt="" width="451" height="540">
-          <div><p class="product-name">Red Ruby</p><p class="product-meta">Unwind<span data-price></span></p></div>
-          <div class="stepper"><button type="button" data-minus aria-label="One fewer Red Ruby">−</button><input type="text" inputmode="numeric" value="0" aria-label="Red Ruby quantity"><button type="button" data-plus aria-label="One more Red Ruby">+</button></div>
+          <div><p class="product-name">Red Ruby</p><p class="product-meta">Unwind</p></div>
+          <p class="soon-tag">Coming soon</p>
         </div>
         <div class="product can-emerald" data-sku="emerald" data-name="Green Emerald">
           <img src="/images/green-emerald-can-sm.png" alt="" width="451" height="540">
           <div><p class="product-name">Green Emerald</p><p class="product-meta">Energize<span data-price></span></p></div>
           <div class="stepper"><button type="button" data-minus aria-label="One fewer Green Emerald">−</button><input type="text" inputmode="numeric" value="0" aria-label="Green Emerald quantity"><button type="button" data-plus aria-label="One more Green Emerald">+</button></div>
         </div>
-        <div class="product can-onyx" data-sku="onyx" data-name="Black Onyx">
+        <div class="product can-onyx is-soon" aria-disabled="true">
           <img src="/images/black-onyx-can-sm.png" alt="" width="451" height="540">
-          <div><p class="product-name">Black Onyx</p><p class="product-meta">Rejuvenate<span data-price></span></p></div>
-          <div class="stepper"><button type="button" data-minus aria-label="One fewer Black Onyx">−</button><input type="text" inputmode="numeric" value="0" aria-label="Black Onyx quantity"><button type="button" data-plus aria-label="One more Black Onyx">+</button></div>
+          <div><p class="product-name">Black Onyx</p><p class="product-meta">Rejuvenate</p></div>
+          <p class="soon-tag">Coming soon</p>
         </div>
         </div>
       </fieldset>
@@ -100,8 +84,8 @@
         <legend>Delivery</legend>
         <div class="field"><label for="address">Street address <span class="req">*</span></label><input id="address" class="input" type="text" autocomplete="street-address" placeholder="House number and street, apartment" required></div>
         <div class="grid-2">
-          <div class="field"><label for="town">Town</label><input id="town" class="input" type="text" readonly></div>
-          <div class="field"><label for="delivery-zip">Zip code</label><input id="delivery-zip" class="input" type="text" readonly></div>
+          <div class="field"><label for="delivery-zip">Zip code <span class="req">*</span></label><input id="delivery-zip" class="input" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></div>
+          <div class="field"><label for="town">Town</label><input id="town" class="input" type="text" readonly tabindex="-1" placeholder="From your zip code"></div>
         </div>
         <div class="field" role="group" aria-labelledby="day-label"><p class="label" id="day-label">Best days for delivery <span class="opt">(optional)</span></p><div class="chips"><label class="chip"><input type="checkbox" name="day" value="Monday"><span>Monday</span></label><label class="chip"><input type="checkbox" name="day" value="Tuesday"><span>Tuesday</span></label><label class="chip"><input type="checkbox" name="day" value="Wednesday"><span>Wednesday</span></label><label class="chip"><input type="checkbox" name="day" value="Thursday"><span>Thursday</span></label><label class="chip"><input type="checkbox" name="day" value="Friday"><span>Friday</span></label><label class="chip"><input type="checkbox" name="day" value="Saturday"><span>Saturday</span></label><label class="chip"><input type="checkbox" name="day" value="Sunday"><span>Sunday</span></label></div></div>
         <div class="field"><label for="notes">Notes <span class="opt">(optional)</span></label><textarea id="notes" class="input" rows="3" placeholder="Gate code, where to leave it, a gift message…"></textarea></div>

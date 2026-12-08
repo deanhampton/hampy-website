@@ -23,20 +23,17 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-  var zipForm = $('#zip-step');
-  var zipInput = $('#zip');
-  var zipNo = $('#zip-no');
   var orderForm = $('#order-form');
+  var zipInput = $('#delivery-zip');
   var done = $('#order-done');
-  if (!zipForm || !orderForm) return;
+  if (!orderForm || !zipInput) return;
 
   var hasPrices = Object.keys(CONFIG.prices).every(function (k) { return typeof CONFIG.prices[k] === 'number'; });
   var money = function (n) { return '$' + (n % 1 ? n.toFixed(2) : String(n)); };
   var unitWord = function (n) { return n === 1 ? CONFIG.unit[0] : CONFIG.unit[1]; };
-  var currentZip = '';
 
   // Prices next to each flavor.
-  $$('.product', orderForm).forEach(function (row) {
+  $$('.product[data-sku]', orderForm).forEach(function (row) {
     var price = CONFIG.prices[row.getAttribute('data-sku')];
     var el = $('[data-price]', row);
     if (el) el.textContent = hasPrices ? money(price) + ' per ' + CONFIG.unit[0] + (CONFIG.unitSize ? ' of ' + CONFIG.unitSize : '') : '';
@@ -49,48 +46,47 @@
   });
 
   function show(el) {
-    [zipForm, zipNo, orderForm, done].forEach(function (x) { x.hidden = x !== el; });
+    [orderForm, done].forEach(function (x) { x.hidden = x !== el; });
     el.focus({ preventScroll: true });
     var top = el.closest('.form-card').getBoundingClientRect().top + window.scrollY - 100;
     if (window.scrollY > top) window.scrollTo({ top: top });
   }
   function setText(sel, text, root) { $$(sel, root).forEach(function (el) { el.textContent = text; }); }
 
-  // ---------- Step 1: zip code ----------
-  zipInput.addEventListener('input', function () {
-    zipInput.value = zipInput.value.replace(/\D/g, '').slice(0, 5);
-    clearError(zipInput);
-  });
-  zipForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var zip = zipInput.value.replace(/\D/g, '');
-    if (zip.length !== 5) return setError(zipInput, 'Please enter your 5-digit zip code.');
-    currentZip = zip;
-    setText('[data-zip]', zip);
-    if (CONFIG.zips[zip]) {
-      setText('[data-town]', CONFIG.zips[zip]);
-      $('#town').value = CONFIG.zips[zip];
-      $('#delivery-zip').value = zip;
-      show(orderForm);
-    } else {
-      // "Subscribe" fills in this zip code on the Subscribe page.
-      $$('a[href^="/subscribe"]', zipNo).forEach(function (a) { a.href = '/subscribe?zip=' + zip; });
-      show(zipNo);
+  // ---------- Delivery zip code ----------
+  // The form is open to everyone; the zip code in the delivery address decides whether we
+  // can deliver. The town fills in from the zip code.
+  function zipValue() { return zipInput.value.replace(/\D/g, ''); }
+  function zipProblem(zip) {
+    if (zip.length !== 5) return 'Please enter your 5-digit zip code.';
+    if (!CONFIG.zips[zip]) return 'Sorry, we deliver only on Bainbridge Island (98110) and in Poulsbo (98370) for now.';
+    return '';
+  }
+  function showZipError(zip) {
+    setError(zipInput, zipProblem(zip));
+    if (zip.length === 5 && !CONFIG.zips[zip]) {
+      var el = errorEl(zipInput);
+      var a = document.createElement('a');
+      a.href = '/subscribe?zip=' + zip;
+      a.textContent = 'Subscribe';
+      el.appendChild(document.createTextNode(' '));
+      el.appendChild(a);
+      el.appendChild(document.createTextNode(' and we’ll let you know when we reach you.'));
     }
-  });
-  $$('[data-reset]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      zipInput.value = '';
-      show(zipForm);
-      zipInput.focus();
-    });
+  }
+  zipInput.addEventListener('input', function () {
+    zipInput.value = zipValue().slice(0, 5);
+    var zip = zipValue();
+    $('#town').value = CONFIG.zips[zip] || '';
+    if (zip.length === 5 && !CONFIG.zips[zip]) showZipError(zip);
+    else clearError(zipInput);
   });
 
   // ---------- Step 2: quantities ----------
   function qtyOf(row) { return parseInt($('input', row).value, 10) || 0; }
   function update() {
     var count = 0, total = 0;
-    $$('.product', orderForm).forEach(function (row) {
+    $$('.product[data-sku]', orderForm).forEach(function (row) {
       var q = qtyOf(row);
       row.classList.toggle('has-qty', q > 0);
       count += q;
@@ -116,7 +112,7 @@
     });
     [$('.order-summary', orderForm), $('button[type="submit"]', orderForm)].forEach(function (el) { io.observe(el); });
   }
-  $$('.product', orderForm).forEach(function (row) {
+  $$('.product[data-sku]', orderForm).forEach(function (row) {
     var input = $('input', row);
     $$('button', row).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -162,19 +158,19 @@
     if (el) el.hidden = true;
     field.removeAttribute('aria-invalid');
   }
-  $$('input, textarea', orderForm).forEach(function (f) { f.addEventListener('input', function () { clearError(f); }); });
+  $$('input, textarea', orderForm).forEach(function (f) { if (f !== zipInput) f.addEventListener('input', function () { clearError(f); }); });
 
   function validate() {
     var first = null;
     var fail = function (field, msg) { setError(field, msg); first = first || field; };
-    var count = $$('.product', orderForm).reduce(function (n, row) { return n + qtyOf(row); }, 0);
+    var count = $$('.product[data-sku]', orderForm).reduce(function (n, row) { return n + qtyOf(row); }, 0);
     if (!count) fail($('.product-list'), 'Choose at least one Sparkle Tea.');
     var name = $('#name'), email = $('#email'), phone = $('#phone'), address = $('#address');
     if (!name.value.trim()) fail(name, 'Please enter your name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, 'Please enter a valid email address.');
     if (phone.value.replace(/\D/g, '').length < 10) fail(phone, 'Please enter a phone number we can reach you on.');
     if (!address.value.trim()) fail(address, 'Please enter your street address.');
-    if (!CONFIG.zips[currentZip]) fail(zipInput, 'Please check your zip code.');
+    if (zipProblem(zipValue())) { showZipError(zipValue()); first = first || zipInput; }
     if (first) {
       var target = first.matches('input, textarea') ? first : ($('[data-plus]', first) || $('input', first));
       first.scrollIntoView({ block: 'center' });
@@ -193,7 +189,7 @@
     if (!validate()) return;
 
     var lines = [], total = 0, qty = {};
-    $$('.product', orderForm).forEach(function (row) {
+    $$('.product[data-sku]', orderForm).forEach(function (row) {
       var q = qtyOf(row);
       if (!q) return;
       var name = row.getAttribute('data-name');
@@ -210,7 +206,7 @@
       email: $('#email').value.trim(),
       phone: $('#phone').value.trim(),
       address: $('#address').value.trim() + ', ' + $('#town').value,
-      zip: currentZip,
+      zip: zipValue(),
       order: lines.join('\n'),
       total: hasPrices ? money(total) : '',
       day: days || 'Any day',

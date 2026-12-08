@@ -768,7 +768,7 @@ textarea.input { resize: vertical; }
   .order-bar strong { display: block; font-size: 16px; color: var(--ink); }
   .order-bar .btn { min-width: 0; padding: 10px 30px; }
   body:has(.order-bar) { padding-bottom: 76px; }
-  body:has(.order-bar) .header-order { display: none; } /* the bar already has one */
+  body:has(.order-bar:not(.order-bar-soon)) .header-order { display: none; } /* the bar already has one */
 }
 
 /* ---------- Home: Order Now under the headline; Flavors page hero ---------- */
@@ -811,3 +811,8 @@ select.input { appearance: none; padding-right: 40px; background: #fffdf8 url("d
   .order-sticky strong { display: block; font-family: var(--serif); font-size: 22px; color: var(--ink); }
   .order-sticky .btn { padding: 10px 26px; }
 }
+
+/* ---------- Coming-soon flavors (Red Ruby, Black Onyx) ---------- */
+.flavor-order .soon-tag { display: inline-block; margin: 0 0 14px; }
+.can-img { position: relative; }
+.can-soon { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1; padding: 5px 12px; border-radius: 50px; background: #eee8da; color: #6b6253; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }

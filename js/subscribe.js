@@ -23,6 +23,10 @@
     // Links from the order page (/subscribe?zip=98101) fill in the zip code.
     var zip = new URLSearchParams(window.location.search).get('zip');
     if (zip && /^\d{5}$/.test(zip)) field('zip').value = zip;
+    // Links from a coming-soon flavor page (/subscribe?flavor=ruby) choose that flavor.
+    var names = { white: 'White Diamond', ruby: 'Red Ruby', emerald: 'Green Emerald', onyx: 'Black Onyx' };
+    var flavor = names[new URLSearchParams(window.location.search).get('flavor')];
+    if (flavor) field('flavor').value = flavor;
 
     function setError(f, text) {
       var el = $('#' + f.id + '-error');
