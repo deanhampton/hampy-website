@@ -77,6 +77,7 @@
           form.hidden = true;
           done.hidden = false;
           done.focus({ preventScroll: true });
+          document.dispatchEvent(new CustomEvent('hampy:subscribed')); // for js/stats.js
         })
         .catch(function () {
           msg.textContent = 'We couldn’t sign you up. Please check your connection and try again, or call or text ' + CONFIG.phone + '.';

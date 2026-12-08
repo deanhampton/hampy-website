@@ -225,7 +225,12 @@
     btn.disabled = true;
     btn.textContent = 'Sending your order…';
     fetch(CONFIG.sheet, { method: 'POST', mode: 'no-cors', body: body })
-      .then(function () { finish(data, lines, total); })
+      .then(function () {
+        finish(data, lines, total);
+        // For visit counting (js/stats.js).
+        var cases = Object.keys(qty).reduce(function (n, k) { return n + qty[k]; }, 0);
+        document.dispatchEvent(new CustomEvent('hampy:order', { detail: { cases: cases } }));
+      })
       .catch(function () {
         message('We couldn’t send your order. Please check your connection and try again, or call or text ' + CONFIG.phone + '.');
       })
