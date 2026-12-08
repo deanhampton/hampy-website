@@ -10,7 +10,7 @@
 var SHEET = 'Website Orders';
 var ZIPS = { '98110': true, '98370': true };
 var FLAVOURS = ['white', 'ruby', 'emerald', 'onyx']; // same order as the sheet's columns
-var PRICE = 50; // dollars per case
+var PRICE = 72; // dollars per case (delivery orders; retailers pay $50 through the Retailer Order form)
 
 function doPost(e) {
   var p = (e && e.parameter) || {};

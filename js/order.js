@@ -10,7 +10,7 @@
     unit: ['case', 'cases'],
     unitSize: '24 cans',
     // Price per unit in dollars, for example 4.5. Leave null to hide prices and the total.
-    prices: { white: 50, ruby: 50, emerald: 50, onyx: 50 },
+    prices: { white: 72, ruby: 72, emerald: 72, onyx: 72 },
     // Venmo username (without the @). Leave empty to hide the Venmo button.
     venmo: 'hampytea',
     // Web app address of the Google Apps Script that adds orders to the "Website Orders" tab
