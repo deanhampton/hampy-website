@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SKIP=" _site google-apps-script source-assets scripts README.md "
+SKIP=" _site google-apps-script source-assets scripts README.md wrangler.jsonc "
 
 rm -rf _site
 mkdir _site

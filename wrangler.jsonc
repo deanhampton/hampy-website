@@ -1,0 +1,14 @@
+// Cloudflare settings for the Hampy website: a Worker that only serves the files in _site
+// (built by scripts/build-site.sh). Cloudflare builds and publishes it on every push to main.
+{
+  "name": "hampy",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site",
+    // Pages are linked without a slash (/order), like the old site and the QR codes on the cans:
+    // /order serves order/index.html, and /order/ redirects to /order.
+    "html_handling": "drop-trailing-slash",
+    // Unknown addresses get the Hampy 404.html page.
+    "not_found_handling": "404-page"
+  }
+}
