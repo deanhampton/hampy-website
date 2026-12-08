@@ -9,3 +9,6 @@ build/
 
 # Full-size originals downloaded from the old site (kept locally, too big for Git)
 source-assets/
+
+# Built copy of the site (scripts/build-site.sh)
+_site/

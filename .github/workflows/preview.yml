@@ -26,10 +26,7 @@ jobs:
       - name: Build preview copy
         run: |
           BASE=/hampy-website
-          mkdir _site
-          cp -R index.html 404.html favicon.ico robots.txt sitemap.xml css js images audio \
-                fermented-tea-story white-tea-sparkle ruby-tea-flavor emerald-tea-refresh \
-                onyx-tea-blend tea-tasting-contact about-us t order retail-order retailer-signup _site/
+          scripts/build-site.sh
           # The site links from the domain root; the preview lives under /hampy-website/.
           find _site -name '*.html' -exec sed -i -E \
             -e "s#(href|src)=\"/([^/])#\1=\"$BASE/\2#g" \

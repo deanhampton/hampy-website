@@ -1,0 +1,43 @@
+name: Deploy to the Hetzner server
+
+# Every push to main sends the site to the server. Waits until the server exists:
+# needs the repository variables DEPLOY_HOST and DEPLOY_KNOWN_HOSTS and the secret
+# HAMPY_DEPLOY_KEY (README, "Hosting").
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hetzner
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the site
+        run: scripts/build-site.sh
+
+      - name: Send it to the server
+        env:
+          KEY: ${{ secrets.HAMPY_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The server limits this key to /srv/hampy/site, so "deploy@host:" is that folder.
+          rsync -rlptz --delete --delay-updates --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            _site/ "deploy@$HOST:"
+          rm -f ~/.ssh/deploy_key
