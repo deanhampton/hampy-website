@@ -73,6 +73,8 @@
       $('#delivery-zip').value = zip;
       show(orderForm);
     } else {
+      // "Subscribe" fills in this zip code on the Subscribe page.
+      $$('a[href^="/subscribe"]', zipNo).forEach(function (a) { a.href = '/subscribe?zip=' + zip; });
       show(zipNo);
     }
   });
@@ -97,6 +99,22 @@
     setText('[data-count]', count ? count + ' ' + unitWord(count) : 'Nothing yet', orderForm);
     if (hasPrices) setText('[data-total]', money(total), orderForm);
     if (count) clearError($('.product-list'));
+    sticky.count = count;
+    showSticky();
+  }
+
+  // On phones, a bar fixed to the bottom of the screen shows the total and a Place Order
+  // button while the real total and button are off screen (CSS shows it on phones only).
+  var sticky = { el: $('.order-sticky', orderForm), count: 0, inView: false };
+  function showSticky() { if (sticky.el) sticky.el.hidden = !sticky.count || sticky.inView; }
+  if (sticky.el && 'IntersectionObserver' in window) {
+    var seen = new Map();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
+      sticky.inView = Array.from(seen.values()).some(Boolean);
+      showSticky();
+    });
+    [$('.order-summary', orderForm), $('button[type="submit"]', orderForm)].forEach(function (el) { io.observe(el); });
   }
   $$('.product', orderForm).forEach(function (row) {
     var input = $('input', row);

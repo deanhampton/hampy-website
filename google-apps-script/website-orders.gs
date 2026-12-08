@@ -15,6 +15,7 @@ var PRICE = 50; // dollars per case
 function doPost(e) {
   var p = (e && e.parameter) || {};
   if (p.website) return reply('ok'); // hidden field that only spam bots fill in
+  if (p.kind === 'message') return saveMessage(p); // the Contact page's message form
   if (!ZIPS[p.zip] || !/^H\d{4}-\d{4}$/.test(p.ref || '')) return reply('rejected');
 
   var qty = FLAVOURS.map(function (k) {
@@ -68,6 +69,56 @@ function doPost(e) {
     MailApp.sendEmail(message);
   } catch (err) {
     console.error('Order alert email failed: ' + err);
+  }
+  return reply('ok');
+}
+
+// ---------- Contact page messages ----------
+// The Contact page (/tea-tasting-contact) posts kind=message with name, email, phone and
+// message. Each one is added to the "Website Messages" tab (made on first use) and emailed
+// to the spreadsheet owner, with Reply-To set to the sender.
+var MESSAGE_SHEET = 'Website Messages';
+
+function saveMessage(p) {
+  var email = String(p.email || '').trim();
+  var text = String(p.message || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !text) return reply('rejected');
+  var row = [new Date(), clean(p.name), clean(email), clean(p.phone), clean(String(p.message || '').slice(0, 3000)), false];
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = ss.getSheetByName(MESSAGE_SHEET);
+    if (!sheet) {
+      sheet = ss.insertSheet(MESSAGE_SHEET);
+      sheet.appendRow(['Timestamp', 'Name', 'Email', 'Phone', 'Message', 'Replied']);
+      sheet.setFrozenRows(1);
+      sheet.getRange('A1:F1').setFontWeight('bold');
+      sheet.setColumnWidth(5, 420);
+    }
+    sheet.appendRow(row);
+    sheet.getRange(sheet.getLastRow(), 6).insertCheckboxes();
+  } finally {
+    lock.releaseLock();
+  }
+
+  try {
+    var name = String(p.name || '').trim();
+    MailApp.sendEmail({
+      to: Session.getEffectiveUser().getEmail(),
+      subject: 'Website message from ' + (name || email).slice(0, 60),
+      name: 'Hampy website',
+      replyTo: email,
+      body: 'A message came in from the Contact page. Reply to this email to answer ' + (name || 'them') + '.\n\n' +
+        'Name: ' + name + '\n' +
+        'Email: ' + email + '\n' +
+        (p.phone ? 'Phone: ' + String(p.phone) + '\n' : '') + '\n' +
+        String(p.message || '').slice(0, 3000) + '\n\n' +
+        'All messages: ' + ss.getUrl() + '#gid=' + ss.getSheetByName(MESSAGE_SHEET).getSheetId()
+    });
+  } catch (err) {
+    console.error('Message alert email failed: ' + err);
   }
   return reply('ok');
 }
