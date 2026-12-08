@@ -728,3 +728,53 @@ textarea.input { resize: vertical; }
   .retail-pitch h2 { font-size: 26px; text-align: left; }
   .block .retail-pitch hr.divider { margin-left: 0; }
 }
+
+/* ---------- Header: an Order button on every page, beside the menu ---------- */
+.site-nav { order: 2; margin-left: auto; }
+.header-order {
+  order: 3; flex-shrink: 0; padding: 10px 28px; border-radius: 50px; background: var(--gold);
+  color: #fff; font-weight: 700; font-size: 16px; line-height: 22px; text-decoration: none; transition: filter .15s ease;
+}
+.header-order:hover { filter: brightness(1.12); }
+.header-order:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
+.header-order[aria-current="page"] { background: transparent; box-shadow: inset 0 0 0 2px var(--gold); }
+.site-nav .menu a[aria-current="true"] { text-decoration: underline; text-underline-offset: 6px; }
+@media (max-width: 1024px) {
+  .header-order { order: 1; margin-left: auto; }
+  .menu-toggle { order: 2; }
+  .header-inner { gap: 14px; }
+  .site-nav .menu a[aria-current="true"] { color: var(--gold); text-decoration: none; }
+}
+@media (max-width: 767px) {
+  .header-order { padding: 9px 22px; font-size: 15px; }
+}
+
+/* ---------- Flavor pages: order buttons ---------- */
+.flavor-order { margin: 6px 0 4px; text-align: center; }
+.flavor-order .fine { margin-top: 10px; font-size: 14px; }
+.btn-wrap.btn-start { text-align: left; }
+.order-bar { display: none; }
+@media (max-width: 767px) {
+  .flavor-order .btn { min-width: 0; width: 100%; max-width: 320px; padding: 12px 24px; }
+  .btn-wrap.btn-start { text-align: center; }
+  /* phones: a bar along the bottom of the screen, so the Order button is always in reach */
+  .order-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: #fff; box-shadow: 0 -4px 18px rgba(0, 0, 0, .14);
+  }
+  .order-bar p { margin: 0; font-size: 14px; line-height: 1.35; color: #555; text-align: left; }
+  .order-bar strong { display: block; font-size: 16px; color: var(--ink); }
+  .order-bar .btn { min-width: 0; padding: 10px 30px; }
+  body:has(.order-bar) { padding-bottom: 76px; }
+  body:has(.order-bar) .header-order { display: none; } /* the bar already has one */
+}
+
+/* ---------- Home: Order Now under the headline; Flavors page hero ---------- */
+.hero-cta { margin: 0 0 8px; text-align: center; }
+.form-hero-short { padding-bottom: 72px; }
+@media (max-width: 767px) {
+  .hero-home .hero-cta { margin-top: 4px; }
+  .form-hero-short { padding-bottom: 56px; }
+}

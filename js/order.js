@@ -113,6 +113,10 @@
     });
     input.addEventListener('blur', function () { if (input.value === '') input.value = 0; });
   });
+  // Links from a flavor page (/order?flavor=white) start with one case of that flavor.
+  var preset = new URLSearchParams(window.location.search).get('flavor');
+  var presetRow = preset && $('.product[data-sku="' + preset.replace(/[^a-z]/g, '') + '"]', orderForm);
+  if (presetRow && !qtyOf(presetRow)) $('input', presetRow).value = 1;
   update();
 
   // ---------- Errors ----------
