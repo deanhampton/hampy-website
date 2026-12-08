@@ -1,7 +1,7 @@
 // Cloudflare settings for the Hampy website: a Worker that only serves the files in _site
 // (built by scripts/build-site.sh). Cloudflare builds and publishes it on every push to main.
 {
-  "name": "hampy",
+  "name": "hampy-website",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./_site",

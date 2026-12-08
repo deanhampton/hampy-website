@@ -40,14 +40,14 @@ Then open http://localhost:8420.
 ## Before going live
 
 - [x] Choose a host: Cloudflare (see Hosting below).
-- [ ] Add `www.hampytea.com` and `hampytea.com` as custom domains of the `hampy` application (Hosting, "Launch").
+- [ ] Add `www.hampytea.com` and `hampytea.com` as custom domains of the `hampy-website` application (Hosting, "Launch").
 - [ ] Publish Hampy’s Terms of Use and Privacy Policy (the page is currently a placeholder). Name GoatCounter in it.
 - [ ] Switch the links in the Apps Script emails from the GitHub preview to www.hampytea.com.
 
 ## Hosting
 
 The site is hosted free on **Cloudflare** as a Worker that only serves static files
-(Workers & Pages → the `hampy` application), connected to this GitHub repository: every push
+(Workers & Pages → the `hampy-website` application), connected to this GitHub repository: every push
 to `main` builds and publishes it. Build settings in Cloudflare: build command
 `bash scripts/build-site.sh`, deploy command `npx wrangler deploy`.
 
@@ -56,7 +56,7 @@ to `main` builds and publishes it. Build settings in Cloudflare: build command
 - `scripts/build-site.sh` copies the public files into `_site/` (not the Apps Script, tooling or notes).
 - `_headers` sets the response headers Cloudflare sends.
 
-**Launch.** hampytea.com's DNS is already on Cloudflare. In the `hampy` application, under
+**Launch.** hampytea.com's DNS is already on Cloudflare. In the `hampy-website` application, under
 Settings → Domains & Routes, add `www.hampytea.com` and `hampytea.com` as custom domains;
 Cloudflare replaces the old Thryv records and sets up the certificates. Then send
 `hampytea.com` to `www` with a redirect rule.
