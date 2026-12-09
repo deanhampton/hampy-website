@@ -53,18 +53,22 @@ Then open http://localhost:8420.
 
 ## Hosting
 
-The site is hosted free on **Cloudflare** as a Worker that only serves static files
+The site is hosted free on **Cloudflare** as a Worker that serves static files
 (Workers & Pages → the `hampy-website` application), connected to this GitHub repository: every push
 to `main` builds and publishes it. Build settings in Cloudflare: build command
 `bash scripts/build-site.sh`, deploy command `npx wrangler deploy`.
 
 - `wrangler.jsonc` names the Worker and points it at `_site/`. It serves `/order` from
   `order/index.html` (and redirects `/order/` to `/order`), and unknown addresses get `404.html`.
-- `scripts/build-site.sh` copies the public files into `_site/` (not the Apps Script, tooling or notes).
+- `worker/index.js` runs only for the songs in `/audio`: it answers iPhone Safari's requests for part
+  of a file (status 206), which Cloudflare's file serving doesn't, so the songs play on iPhones.
+- `scripts/build-site.sh` copies the public files into `_site/` (not the Apps Script, the Worker
+  code, tooling or notes).
 - `_headers` sets the response headers Cloudflare sends.
 
-**Domain.** hampytea.com is registered at Hostinger, with its nameservers pointed at Cloudflare
-(`bob.ns.cloudflare.com`, `miki.ns.cloudflare.com`); DNS is managed in the deanhampton@gmail.com
+**Domain.** hampytea.com is registered with Cloudflare Registrar (moved from Hostinger on
+December 8, 2026; auto-renews each year, paid through March 23, 2028), with nameservers
+`bob.ns.cloudflare.com` and `miki.ns.cloudflare.com`; registration and DNS are in Dean's
 Cloudflare account. `www.hampytea.com` and `hampytea.com` are custom domains of the Worker; a
 redirect rule sends `hampytea.com/*` to `https://www.hampytea.com/` (query string kept), and
 Always Use HTTPS is on. The Google Workspace email records (MX, SPF, DKIM, DMARC, site
