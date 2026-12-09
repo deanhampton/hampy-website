@@ -40,7 +40,7 @@ Then open http://localhost:8420.
 ## Before going live
 
 - [x] Choose a host: Cloudflare (see Hosting below).
-- [ ] Add `www.hampytea.com` and `hampytea.com` as custom domains of the `hampy-website` application (Hosting, "Launch").
+- [x] Launched 2026-12-08: `www.hampytea.com` and `hampytea.com` are custom domains of the `hampy-website` Worker.
 - [ ] Publish Hampy’s Terms of Use and Privacy Policy (the page is currently a placeholder). Name GoatCounter in it.
 - [ ] Switch the links in the Apps Script emails from the GitHub preview to www.hampytea.com.
 
@@ -56,10 +56,12 @@ to `main` builds and publishes it. Build settings in Cloudflare: build command
 - `scripts/build-site.sh` copies the public files into `_site/` (not the Apps Script, tooling or notes).
 - `_headers` sets the response headers Cloudflare sends.
 
-**Launch.** hampytea.com's DNS is already on Cloudflare. In the `hampy-website` application, under
-Settings → Domains & Routes, add `www.hampytea.com` and `hampytea.com` as custom domains;
-Cloudflare replaces the old Thryv records and sets up the certificates. Then send
-`hampytea.com` to `www` with a redirect rule.
+**Domain.** hampytea.com is registered at Hostinger, with its nameservers pointed at Cloudflare
+(`bob.ns.cloudflare.com`, `miki.ns.cloudflare.com`); DNS is managed in the deanhampton@gmail.com
+Cloudflare account. `www.hampytea.com` and `hampytea.com` are custom domains of the Worker; a
+redirect rule sends `hampytea.com/*` to `https://www.hampytea.com/` (query string kept), and
+Always Use HTTPS is on. The Google Workspace email records (MX, SPF, DKIM, DMARC, site
+verification) live in the same DNS zone: leave them alone.
 
 ## Preview
 
