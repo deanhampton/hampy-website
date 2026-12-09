@@ -27,7 +27,7 @@ The URLs match the old site exactly, so links already out there — including th
 - `audio/` — the four flavour songs (AAC)
 - `google-apps-script/` — copies of the Apps Script code behind the forms (not published with the site):
   - `website-orders.gs` — home delivery orders into the Contacts and Orders sheet
-  - `subscriber-list.gs` — the "Subscriber List" project: at 8 am, 2 pm and 8 pm Pacific it takes subscribers off the
+  - `subscriber-list.gs` — the "Subscriber List" project: every day at 8 am Pacific it takes subscribers off the
     list when they reply asking to stop (marks them Unsubscribed on the Contact Info tab, labels the
     email, replies to confirm, and emails you). The Mailing List tab shows who is still subscribed. The
     live copy has the spreadsheet ID filled in; this copy leaves it blank.

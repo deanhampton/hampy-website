@@ -1,9 +1,9 @@
 // Hampy subscriber list: takes people off the list when they reply asking to stop.
 //
 // Lives in its own Apps Script project, "Subscriber List", in the Google account whose Gmail
-// receives the replies. Three times a day (8 am, 2 pm and 8 pm Pacific, none overnight: see
-// CHECK_HOURS) it looks at new inbox mail from people on the "Contact Info" tab (the Subscribe
-// form's answers). When a reply asks to stop, it:
+// receives the replies. Once a day at 8 am Pacific (see CHECK_HOURS) it looks at the past day's
+// inbox mail from people on the "Contact Info" tab (the Subscribe form's answers). When a reply
+// asks to stop, it:
 //   1. puts the date in that person's "Unsubscribed" cell (every row with their email),
 //   2. labels the email thread "Hampy/Unsubscribed",
 //   3. replies to them that they're off the list (CONFIRM below),
@@ -22,7 +22,7 @@ const EMAIL_HEADER = 'Email Address';
 const UNSUB_HEADER = 'Unsubscribed';
 const MAILING_TAB = 'Mailing List';
 const LABEL = 'Hampy/Unsubscribed';
-const CHECK_HOURS = [8, 14, 20]; // when to check, 24-hour clock: every 6 hours, none overnight
+const CHECK_HOURS = [8]; // when to check each day, 24-hour clock (e.g. [8, 14, 20] for three times)
 const TIME_ZONE = 'America/Los_Angeles';
 const CONFIRM = true; // reply to the person that they're off the list
 const CONFIRM_TEXT = "Done. I've taken you off the Hampy email list, so you won't get any more announcements.\n\nThanks for letting me know.";
@@ -74,7 +74,13 @@ function run_(dry, days) {
 
     // An hour of overlap, so mail that arrives while a check runs isn't missed.
     const after = Math.floor((since - 3600e3) / 1000);
-    const threads = GmailApp.search('in:inbox after:' + after + ' -label:' + LABEL.replace(/\//g, '-'), 0, 100);
+    const query = 'in:inbox -from:me after:' + after + ' -label:' + LABEL.replace(/\//g, '-');
+    const threads = [];
+    for (let start = 0; start < 1000; start += 100) { // a day of mail can be more than one page
+      const page = GmailApp.search(query, start, 100);
+      threads.push(...page);
+      if (page.length < 100) break;
+    }
     const removed = [];
     threads.forEach(thread => {
       thread.getMessages().forEach(msg => {
