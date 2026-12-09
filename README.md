@@ -25,6 +25,12 @@ The URLs match the old site exactly, so links already out there — including th
 - `js/site.js` — mobile menu
 - `images/` — web-optimised images (about 18 MB)
 - `audio/` — the four flavour songs (AAC)
+- `google-apps-script/` — copies of the Apps Script code behind the forms (not published with the site):
+  - `website-orders.gs` — home delivery orders into the Contacts and Orders sheet
+  - `subscriber-list.gs` — the "Subscriber List" project: every 15 minutes it takes subscribers off the
+    list when they reply asking to stop (marks them Unsubscribed on the Contact Info tab, labels the
+    email, replies to confirm, and emails you). The Mailing List tab shows who is still subscribed. The
+    live copy has the spreadsheet ID filled in; this copy leaves it blank.
 - `source-assets/` — full-size originals downloaded from the old site. Kept locally only (git-ignored, ~370 MB).
 
 The header and footer are repeated in each page, so a menu or footer change needs to be made in all of them.
