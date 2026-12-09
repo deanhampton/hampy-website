@@ -816,3 +816,14 @@ select.input { appearance: none; padding-right: 40px; background: #fffdf8 url("d
 .flavor-order .soon-tag { display: inline-block; margin: 0 0 14px; }
 .can-img { position: relative; }
 .can-soon { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1; padding: 5px 12px; border-radius: 50px; background: #eee8da; color: #6b6253; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+/* ---------- Terms of Use and Privacy Policy (/t/tou-and-privacy) ---------- */
+.policy { max-width: 760px; margin: 40px auto 0; }
+.block .policy h2, .block .policy h3, .block .policy p, .block .policy li { text-align: left; }
+.policy h2 { margin-top: 1.6em; padding-top: .6em; border-top: 1px solid #e5e5e5; scroll-margin-top: 130px; }
+.policy h3 { font-size: 22px; margin-top: 1.4em; scroll-margin-top: 130px; }
+.policy ul.ticks li { margin-bottom: .5em; }
+.policy-date { color: #555; font-size: 15px; }
+.policy-toc { margin: 30px 0; padding: 20px 26px; background: var(--gray); border-radius: 8px; }
+.policy-toc ul.ticks { margin: 0; }
+@media (max-width: 767px) { .policy h2 { font-size: 26px; } .policy h3 { font-size: 20px; } }
