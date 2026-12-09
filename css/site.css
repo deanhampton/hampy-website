@@ -165,7 +165,7 @@ ul.ticks li::before { content: "•"; position: absolute; left: .3em; }
 .hero-flavor .wrap { height: 100%; display: flex; align-items: flex-end; justify-content: center; }
 /* the can is larger than on the original, but never cropped */
 .hero-can { height: 860px; width: auto; max-width: none; }
-.hero-image { min-height: 848px; }
+.hero-image { min-height: 848px; background-color: #fff; } /* the photo ends in white, so no dark edge shows */
 .hero-dark { background: #000; color: #fff; padding: 56px 0 40px; text-align: center; }
 .hero-dark figure.img { max-width: none; margin: 0 auto 16px; }
 .hero-dark figure.img img { height: 188px; width: auto; margin: 0 auto; box-shadow: none; border-radius: 0; }
@@ -634,7 +634,6 @@ textarea.input { resize: vertical; }
 .zip-row + .field-error, .zip-step .field-error { margin-top: 8px; }
 .zip-no .btn-row { justify-content: flex-start; margin-bottom: 0; }
 .zip-no .btn { padding: 12px 28px; }
-.zip-ok { margin: 0 0 28px; padding: 12px 18px; border-radius: 12px; background: #eaf2e4; color: #2c4d1e; font-size: 15px; line-height: 1.5; }
 
 /* flavors and quantities */
 .product-list { display: grid; gap: 12px; }
