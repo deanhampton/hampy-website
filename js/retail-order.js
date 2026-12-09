@@ -203,9 +203,13 @@
       if (q) lines.push(row.getAttribute('data-name') + ': ' + cases(q));
     });
 
+    // A flavor with no cases is sent blank, not "0": the form's Green Emerald question
+    // rejects 0, and Google then throws the whole order away without the page knowing.
+    // White Diamond is a required question, so it always gets a number (0 is allowed there).
     var body = new URLSearchParams();
     Object.keys(CONFIG.entries).forEach(function (k) {
-      body.append('entry.' + CONFIG.entries[k], k in qty ? String(qty[k]) : data[k]);
+      var v = k in qty ? (qty[k] || k === 'white' ? String(qty[k]) : '') : data[k];
+      body.append('entry.' + CONFIG.entries[k], v);
     });
     body.append('emailAddress', data.email);
     body.append('pageHistory', '0');
