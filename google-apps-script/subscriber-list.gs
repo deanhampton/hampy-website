@@ -1,8 +1,9 @@
 // Hampy subscriber list: takes people off the list when they reply asking to stop.
 //
 // Lives in its own Apps Script project, "Subscriber List", in the Google account whose Gmail
-// receives the replies. Every 15 minutes it looks at new inbox mail from people on the
-// "Contact Info" tab (the Subscribe form's answers). When a reply asks to stop, it:
+// receives the replies. Three times a day (8 am, 2 pm and 8 pm Pacific, none overnight: see
+// CHECK_HOURS) it looks at new inbox mail from people on the "Contact Info" tab (the Subscribe
+// form's answers). When a reply asks to stop, it:
 //   1. puts the date in that person's "Unsubscribed" cell (every row with their email),
 //   2. labels the email thread "Hampy/Unsubscribed",
 //   3. replies to them that they're off the list (CONFIRM below),
@@ -21,6 +22,8 @@ const EMAIL_HEADER = 'Email Address';
 const UNSUB_HEADER = 'Unsubscribed';
 const MAILING_TAB = 'Mailing List';
 const LABEL = 'Hampy/Unsubscribed';
+const CHECK_HOURS = [8, 14, 20]; // when to check, 24-hour clock: every 6 hours, none overnight
+const TIME_ZONE = 'America/Los_Angeles';
 const CONFIRM = true; // reply to the person that they're off the list
 const CONFIRM_TEXT = "Done. I've taken you off the Hampy email list, so you won't get any more announcements.\n\nThanks for letting me know.";
 const SIGNATURE = ['Regards,', '', 'Dean Hampton', 'President', 'Hampy',
@@ -35,9 +38,11 @@ function setup() {
   ScriptApp.getProjectTriggers()
     .filter(t => t.getHandlerFunction() === 'checkUnsubscribeReplies')
     .forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('checkUnsubscribeReplies').timeBased().everyMinutes(15).create();
-  PropertiesService.getScriptProperties().setProperty('lastCheck', String(Date.now() - 2 * 864e5));
-  Logger.log('Ready: checks the inbox every 15 minutes.');
+  CHECK_HOURS.forEach(h => ScriptApp.newTrigger('checkUnsubscribeReplies').timeBased()
+    .atHour(h).everyDays(1).inTimezone(TIME_ZONE).create());
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('lastCheck')) props.setProperty('lastCheck', String(Date.now() - 2 * 864e5));
+  Logger.log('Ready: checks the inbox daily at ' + CHECK_HOURS.map(h => h + ':00').join(', ') + ' (' + TIME_ZONE + ').');
 }
 
 function checkUnsubscribeReplies() { run_(false); }
