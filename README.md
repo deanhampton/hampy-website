@@ -47,7 +47,7 @@ Then open http://localhost:8420.
 
 - [x] Choose a host: Cloudflare (see Hosting below).
 - [x] Launched 2026-12-08: `www.hampytea.com` and `hampytea.com` are custom domains of the `hampy-website` Worker.
-- [x] Terms of Use and Privacy Policy published at `/t/tou-and-privacy` (effective 2026-12-08; names Google, Cloudflare, Google Fonts, GoatCounter and Venmo). Update it if the site starts collecting anything new.
+- [x] Terms of Use and Privacy Policy published at `/t/tou-and-privacy` (effective 2026-12-09; names Google, Cloudflare, Google Fonts, GoatCounter, Metricool and Venmo). Update it if the site starts collecting anything new.
 - [x] Switch the links in the Apps Script emails (Order Form with its QR image, Order Total, Buyer Intake) from the GitHub preview to www.hampytea.com.
 - [ ] Cancel the old Thryv website plan.
 

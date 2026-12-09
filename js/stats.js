@@ -1,5 +1,6 @@
-// Visit counting with GoatCounter (goatcounter.com): no cookies and no personal data.
-// Counts every page view, plus these events:
+// Visit counting with GoatCounter (goatcounter.com) and Metricool (metricool.com): no
+// cookies and no personal data. Metricool gets page views only. GoatCounter counts every
+// page view, plus these events:
 //   scan-white, scan-emerald, scan-ruby, scan-onyx
 //       a flavor page opened directly (no link clicked to get there), which is almost
 //       always someone scanning the QR code on a can. A link ending ?from=can (for
@@ -27,6 +28,26 @@
     return p || '/';
   }
   window.goatcounter = { path: function () { return cleanPath(); } };
+
+  // Metricool (metricool.com) shows website visits next to the social accounts. Its own
+  // tag (tracker.metricool.com/resources/be.js) just loads one image carrying the page
+  // address, window size and referring page, and sets no cookies. We send that same image
+  // ourselves so the address goes without its ?query: the retail order links carry a
+  // retailer's account number and business name there.
+  var METRICOOL = '178b1cab82f08f3cd70749349a35d6f4';  // Metricool site code. Empty turns it off.
+  if (METRICOOL) {
+    var strip = function (url) { return url.split(/[?#]/)[0]; };
+    var hit = {
+      hash: METRICOOL,
+      u: location.protocol + '//' + location.host + cleanPath(),
+      bw: window.innerWidth,
+      bh: window.innerHeight
+    };
+    if (document.referrer) hit.ref = strip(document.referrer);
+    new Image().src = 'https://tracker.metricool.com/c3po.jpg?' + Object.keys(hit).map(function (k) {
+      return encodeURIComponent(k) + '=' + encodeURIComponent(hit[k]);
+    }).join('&');
+  }
 
   // Events wait until GoatCounter has loaded.
   var queue = [];
