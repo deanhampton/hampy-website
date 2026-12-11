@@ -5,6 +5,11 @@
   "compatibility_date": "2026-12-01",
   // Code that runs only for the songs in /audio, so they play on iPhones (see worker/index.js).
   "main": "worker/index.js",
+  // Builds _site before every deploy, version upload and preview, so pull request previews
+  // (which Cloudflare runs with no build command) get the same files as the live site.
+  "build": { "command": "bash scripts/build-site.sh" },
+  // Lets "npx wrangler preview" (Cloudflare's command for pull request builds) run.
+  "previews": {},
   "assets": {
     "directory": "./_site",
     "binding": "ASSETS",
