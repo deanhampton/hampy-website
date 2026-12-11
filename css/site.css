@@ -98,9 +98,12 @@ ul.ticks li::before { content: "•"; position: absolute; left: .3em; }
 .social a:hover { transform: scale(1.1); }
 .social svg { width: 18px; height: 18px; }
 .social a[aria-label="Facebook"] { background: #1877f2; }
-.social a[aria-label="X (Twitter)"] { background: transparent; }
-.social a[aria-label="X (Twitter)"] svg { width: 22px; height: 22px; }
 .social a[aria-label="Instagram"] { background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.social a[aria-label="LinkedIn"] { background: #0a66c2; }
+.social a[aria-label="LinkedIn"] svg { width: 15px; height: 15px; }
+.social a[aria-label="Pinterest"] { background: #fff; color: #e60023; }
+.social a[aria-label="Pinterest"] svg { width: 30px; height: 30px; }
+.social a[aria-label="YouTube"] { background: #ff0000; }
 .social a[aria-label="Find us on Google Maps"] { background: #4a7fe0; }
 .menu-toggle { display: none; }
 
